@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import {
   CHANNEL_LABEL,
   DEFAULT_CADENCE,
@@ -38,7 +38,7 @@ function Dots({ e }: { e: Enrollment }) {
   );
 }
 
-export function App() {
+export function SimpleView({ toggle }: { toggle: ReactNode }) {
   const today = todayIso();
   const [list, setList] = useState<Enrollment[]>(() => load(today));
   const [form, setForm] = useState({ leadName: "", company: "", interest: INTERESTS[0]!, startDate: today });
@@ -62,13 +62,16 @@ export function App() {
 
   return (
     <div className="page">
-      <header className="hero">
-        <p className="eyebrow">Rotina de SDR · cadência de prospecção</p>
-        <h1>Qual toque eu faço hoje, e com quem?</h1>
-        <p className="lead">
-          Cada lead novo entra numa sequência planejada de contatos por canal. A tela mostra o que vence hoje, o que já
-          atrasou e, ao marcar um toque como feito, agenda o próximo mantendo o espaçamento da cadência.
-        </p>
+      <header className="hero topline">
+        <div>
+          <p className="eyebrow">Rotina de SDR · cadência de prospecção · modo simplificado</p>
+          <h1>Qual toque eu faço hoje, e com quem?</h1>
+          <p className="lead">
+            Cada lead novo entra numa sequência planejada de contatos por canal. A tela mostra o que vence hoje, o que já
+            atrasou e, ao marcar um toque como feito, agenda o próximo mantendo o espaçamento da cadência.
+          </p>
+        </div>
+        {toggle}
       </header>
 
       <section className="card" style={{ marginTop: 20 }}>

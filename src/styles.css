@@ -104,3 +104,50 @@ button, input, select, textarea { font: inherit; color: inherit; }
   .strip { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+/* Alternador de modo */
+.topline { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; }
+.mode-toggle { display: inline-flex; padding: 3px; border-radius: 999px; background: var(--surface); border: 1px solid var(--border); flex-shrink: 0; }
+.mode-toggle button { border: 0; background: transparent; padding: 7px 14px; border-radius: 999px; cursor: pointer; font-size: 13px; font-weight: 600; color: var(--muted); }
+.mode-toggle button.is-on { background: var(--primary); color: #fff; }
+.mode-hint { margin: 6px 0 0; font-size: 12px; color: var(--muted); text-align: right; }
+
+/* Modo completo */
+.settings { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 18px; padding: 10px 14px; }
+.tabs { display: flex; gap: 4px; flex-wrap: wrap; }
+.tab { display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border-radius: 999px; border: 0; background: transparent; cursor: pointer; font-size: 14px; color: var(--muted); }
+.tab:hover { background: var(--bg); }
+.tab.is-active { background: var(--primary-soft); color: var(--primary); font-weight: 600; }
+.count { font-size: 12px; background: var(--bg); padding: 1px 7px; border-radius: 999px; }
+.check { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--muted); }
+.check .sdr { width: 90px; padding: 5px 8px; border: 1px solid var(--border); border-radius: 7px; }
+.stats-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.stat-ok strong { color: var(--ok); }
+.cad-badge { font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: var(--bg); border: 1px solid var(--border); }
+.todo li { grid-template-columns: 1fr; }
+.msg { display: flex; gap: 8px; align-items: flex-start; margin-top: 8px; padding: 8px 10px; border-radius: 8px; background: var(--bg); }
+.msg pre, .preview { flex: 1; margin: 0; white-space: pre-wrap; font-family: inherit; font-size: 13px; line-height: 1.45; }
+.outcomes { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+.out-agendou { border-color: var(--ok); color: var(--ok); font-weight: 600; }
+.out-respondeu { border-color: var(--primary); color: var(--primary); }
+.out-numero_errado { color: var(--danger); }
+.dots i.o-respondeu, .dots i.o-agendou { background: var(--primary); }
+.dots i.o-numero_errado { background: var(--danger); }
+.status-agendou { background: var(--ok-soft); color: var(--ok); }
+.grid-even { grid-template-columns: 1fr 1fr; }
+.rate { display: inline-block; width: 80px; height: 8px; border-radius: 999px; background: var(--bg); vertical-align: middle; overflow: hidden; margin-right: 6px; }
+.rate i { display: block; height: 100%; background: var(--primary); }
+.fields2 { display: grid; grid-template-columns: 1fr 2fr; gap: 12px; margin: 14px 0 8px; }
+.errors { margin: 10px 0; padding: 8px 12px; border-radius: 10px; background: var(--danger-soft); color: var(--danger); font-size: 13px; }
+.errors p { margin: 2px 0; }
+.editor { display: flex; flex-direction: column; gap: 10px; margin-top: 10px; }
+.edit-step { border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; }
+.edit-meta { display: flex; gap: 10px; align-items: flex-end; flex-wrap: wrap; }
+.edit-meta label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 600; color: var(--muted); }
+.edit-meta input, .edit-meta select, .edit-body textarea { padding: 7px 9px; border: 1px solid var(--border); border-radius: 8px; background: #fbfcfc; font-size: 13px; color: var(--text); }
+.edit-meta input[type="number"] { width: 70px; }
+.edit-meta .grow { flex: 1; min-width: 180px; }
+.edit-body { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 8px; }
+.edit-body textarea { width: 100%; resize: vertical; font-family: inherit; }
+.preview { padding: 8px 10px; border-radius: 8px; background: var(--primary-soft); }
+@media (max-width: 900px) { .stats-5, .grid-even, .edit-body, .fields2 { grid-template-columns: 1fr; } }
