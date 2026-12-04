@@ -1,8 +1,18 @@
 # Cadência de Prospecção — rotina de SDR
 
-Organiza a **sequência de toques** de prospecção: cada lead novo entra numa cadência planejada (dia 1 WhatsApp, dia 2 ligação, dia 4 e-mail, dia 7 follow-up…). A tela mostra **o que fazer hoje**, **o que está atrasado** e, quando marco um toque como feito, agenda o próximo.
+Organiza a **sequência de toques** de prospecção: cada lead novo entra numa cadência planejada (dia 1 WhatsApp, dia 2 ligação, dia 4 e-mail, dia 7 follow-up…). A tela mostra **o que fazer hoje**, **o que está atrasado** e, quando marco um toque como feito, agenda o próximo. Tem **dois modos**, escolhidos no alternador do topo (a escolha fica salva no navegador):
 
-![Tela da cadência com os toques planejados no topo, os contadores, a lista do que fazer hoje e a tabela com o progresso de cada lead](docs/screenshot.png)
+- **Simplificado**: uma cadência fixa de 6 toques e os botões "feito" e "respondeu".
+- **Completo** (padrão): quatro cadências editáveis, modelos de mensagem com variáveis, resultado de cada toque, métricas por canal e por toque, pular fim de semana e exportação CSV.
+
+![Modo completo: abas, contadores com taxa de resposta, agenda do dia com a mensagem pronta e os botões de resultado, próximos toques e o formulário para colocar um lead numa cadência](docs/screenshot.png)
+
+<details>
+<summary>Modo simplificado</summary>
+
+![Modo simplificado: cadência padrão no topo, contadores, lista do que fazer hoje e tabela com o progresso de cada lead](docs/screenshot-simplificado.png)
+
+</details>
 
 > Todos os leads da demonstração ("Lead Exemplo A…H") são fictícios. As datas deles são calculadas a partir do dia em que a página abre, para sempre haver toques de hoje e atrasados.
 
@@ -16,7 +26,18 @@ Como SDR numa consultoria de importação, eu não falo com um lead uma vez só:
 - A [followup-api](../followup-api) é um **CRUD de tarefas** soltas.
 - Aqui o foco é a **cadência**: uma sequência fixa de toques por canal, com a ordem e o espaçamento como regra.
 
-## Funcionalidades
+## Modo completo
+
+- **Quatro cadências** prontas e editáveis: **inbound** (6 toques), **outbound** (5), **pós no-show** (4) e **reativação** (4). Dá para mudar dia, canal, título e texto de cada toque, adicionar e remover toques
+- **Modelos de mensagem** com `{nome}`, `{empresa}`, `{interesse}` e `{sdr}`, com prévia ao vivo. Variável desconhecida ou vazia **fica visível** na mensagem (ex.: `{empresa}`), para eu não mandar texto quebrado sem perceber
+- Agenda do dia com a mensagem já preenchida e botão **Copiar**
+- **Resultado de cada toque**: respondeu, sem resposta, número errado ou agendou reunião. "Respondeu" e "agendou" tiram o lead da cadência; "número errado" marca o contato para corrigir e segue para o próximo toque
+- **Pular fim de semana**: toque que cairia em sábado ou domingo vai para segunda (dá para desligar)
+- **Métricas**: leads ativos, concluídos, que responderam e que agendaram; **taxa de resposta por canal e por toque** (resposta = respondeu ou agendou ÷ toques feitos)
+- **Exportar CSV** com todos os toques (lead, cadência, toque, canal, data, resultado)
+- Dados salvos separados do modo simplificado (`localStorage`), com leads fictícios na primeira visita
+
+## Funcionalidades do modo simplificado
 
 - Cadência padrão de 6 toques em 14 dias, por canal (WhatsApp, ligação, e-mail), com uma dica do que falar em cada toque
 - Contadores de atrasados, para hoje, próximos dias e fora da cadência
@@ -55,11 +76,17 @@ npm run build      # checagem de tipos + build de produção em dist/
 ## Estrutura
 
 ```
-src/lib/cadence.ts   cadência, cálculo de vencimento, marcar feito/respondeu/desfazer, agenda do dia
-src/lib/dates.ts     datas "YYYY-MM-DD": somar dias, diferença em dias, formatação
-src/lib/storage.ts   leitura segura do localStorage
-src/demo.ts          leads fictícios com datas relativas a hoje
-test/                testes unitários
+src/App.tsx              escolhe o modo (simplificado ou completo) e guarda a escolha
+src/SimpleView.tsx       tela do modo simplificado
+src/FullView.tsx         tela do modo completo (agenda, editor de cadências, métricas)
+src/lib/cadence.ts       modo simplificado: cadência, vencimento, feito/respondeu/desfazer, agenda do dia
+src/lib/cadenceFull.ts   modo completo: cadências, modelos, resultados, dias úteis, métricas e CSV
+src/lib/dates.ts         datas "YYYY-MM-DD": somar dias, diferença em dias, formatação
+src/lib/storage.ts       leitura segura do localStorage (simplificado)
+src/lib/fullStorage.ts   leitura segura do localStorage (completo)
+src/lib/mode.ts, csv.ts  modo de visualização e geração de CSV
+src/demo.ts, demoFull.ts leads fictícios com datas relativas a hoje
+test/                    testes unitários
 ```
 
 ## Decisões técnicas
@@ -71,7 +98,7 @@ test/                testes unitários
 
 ## Testes
 
-22 testes unitários cobrem: a cadência do enunciado sem atrasos (dias 1, 2, 4 e 7), atraso empurrando os próximos toques, contagem de dias de atraso, fim da cadência, lead que respondeu, desfazer, progresso, separação da agenda em atrasados/hoje/próximos, datas atravessando mês e ano, e leitura do localStorage.
+52 testes unitários. No modo completo (23): dias úteis e pulo de fim de semana, vencimento com atraso, registro de cada resultado, "número errado" marcando o contato, desfazer, agenda, modelos com variáveis (inclusive variável desconhecida visível), edição e validação de cadências, métricas por canal e por toque, CSV e leitura do localStorage. Mais 7 do alternador de modo e do CSV. No modo simplificado (22): a cadência do enunciado sem atrasos (dias 1, 2, 4 e 7), atraso empurrando os próximos toques, contagem de dias de atraso, fim da cadência, lead que respondeu, desfazer, progresso, separação da agenda em atrasados/hoje/próximos, datas atravessando mês e ano, e leitura do localStorage.
 
 ## O que aprendi
 
@@ -81,16 +108,14 @@ test/                testes unitários
 
 ## Próximos passos
 
-- [ ] Editar a cadência na tela (canais, dias e textos)
-- [ ] Várias cadências: uma para consultoria e outra para a Imersão Canton Fair
-- [ ] Modelos de mensagem com o nome do lead
+- [ ] Cadência própria para a Imersão Canton Fair, com datas contadas a partir da feira
 - [ ] Persistir numa API, como a [followup-api](../followup-api)
 
 ---
 
 ## English summary
 
-**Cadência de Prospecção** is a sales-cadence tracker for an SDR at an import consultancy. Each new lead enters a planned sequence of touches by channel (day 1 WhatsApp, day 2 call, day 4 email, day 7 follow-up, …). The app shows what is due today and what is overdue; marking a touch as done schedules the next one, keeping the planned spacing even when a touch was late. "Lead replied" removes the lead from the cadence. Built with React + TypeScript (Vite); the cadence rules are pure TypeScript covered by 22 Vitest tests. Demo data is fictional and stored in localStorage.
+**Cadência de Prospecção** is a sales-cadence tracker for an SDR at an import consultancy, with two views. The **full view** (default) has four editable cadences (inbound, outbound, post no-show, reactivation), message templates with {nome}/{empresa} variables, an outcome for each touch (replied, no answer, wrong number, booked), weekend skipping, response-rate metrics by channel and by touch, and CSV export. In the **simple view**, each new lead enters a planned sequence of touches by channel (day 1 WhatsApp, day 2 call, day 4 email, day 7 follow-up, …). The app shows what is due today and what is overdue; marking a touch as done schedules the next one, keeping the planned spacing even when a touch was late. "Lead replied" removes the lead from the cadence. Built with React + TypeScript (Vite); the cadence rules are pure TypeScript covered by 52 Vitest tests. Demo data is fictional and stored in localStorage.
 
 ## Licença
 
