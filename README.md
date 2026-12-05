@@ -14,6 +14,13 @@ Organiza a **sequência de toques** de prospecção: cada lead novo entra numa c
 
 </details>
 
+<details>
+<summary>Tema escuro</summary>
+
+![Modo completo no tema escuro](docs/screenshot-escuro.png)
+
+</details>
+
 > Todos os leads da demonstração ("Lead Exemplo A…H") são fictícios. As datas deles são calculadas a partir do dia em que a página abre, para sempre haver toques de hoje e atrasados.
 
 ## O problema
@@ -53,6 +60,17 @@ Como SDR numa consultoria de importação, eu não falo com um lead uma vez só:
 2. Cada toque seguinte vence **o intervalo planejado depois do toque anterior ter sido feito**. Ex.: do dia 2 para o dia 4 são 2 dias. Se a ligação do dia 2 atrasou e foi feita no dia 3, o e-mail vence no dia 5.
 3. Assim o espaçamento entre contatos é mantido e o lead nunca recebe dois toques colados.
 4. "Lead respondeu" encerra a cadência: a conversa continua fora dela.
+
+## Interface e acessibilidade
+
+- Mesma barra e identidade visual dos outros apps do portfólio: tokens de cor, tipografia, espaçamento e sombras compartilhados, com a cor de destaque de cada app
+- Tema claro/escuro no botão da barra (atalho **T**), salvo no navegador e respeitando o tema do sistema na primeira visita
+- Atalhos de teclado (lista completa no botão **?**): **M** alterna Simplificado/Completo, **T** troca o tema
+- Dicas de primeiro uso (tour curto que aparece só na primeira visita e pode ser revisto na ajuda)
+- Avisos (toasts) ao salvar, copiar e exportar, anunciados para leitores de tela; foco visível, rótulos nos campos, link "pular para o conteúdo" e animações desligadas com *prefers-reduced-motion*
+- Backup e restauração em JSON de cadências, leads e ajustes do modo completo
+- Atalhos **N** novo lead e **1/2/3** para as abas Agenda, Cadências e Métricas
+- Aviso ao copiar a mensagem do toque, já pronta para colar
 
 ## Stack
 
@@ -98,7 +116,7 @@ test/                    testes unitários
 
 ## Testes
 
-52 testes unitários. No modo completo (23): dias úteis e pulo de fim de semana, vencimento com atraso, registro de cada resultado, "número errado" marcando o contato, desfazer, agenda, modelos com variáveis (inclusive variável desconhecida visível), edição e validação de cadências, métricas por canal e por toque, CSV e leitura do localStorage. Mais 7 do alternador de modo e do CSV. No modo simplificado (22): a cadência do enunciado sem atrasos (dias 1, 2, 4 e 7), atraso empurrando os próximos toques, contagem de dias de atraso, fim da cadência, lead que respondeu, desfazer, progresso, separação da agenda em atrasados/hoje/próximos, datas atravessando mês e ano, e leitura do localStorage.
+62 testes unitários. No modo completo (23): dias úteis e pulo de fim de semana, vencimento com atraso, registro de cada resultado, "número errado" marcando o contato, desfazer, agenda, modelos com variáveis (inclusive variável desconhecida visível), edição e validação de cadências, métricas por canal e por toque, CSV e leitura do localStorage. Mais 7 do alternador de modo e do CSV. No modo simplificado (22): a cadência do enunciado sem atrasos (dias 1, 2, 4 e 7), atraso empurrando os próximos toques, contagem de dias de atraso, fim da cadência, lead que respondeu, desfazer, progresso, separação da agenda em atrasados/hoje/próximos, datas atravessando mês e ano, e leitura do localStorage. Mais 10 do kit de interface (tema, atalhos, tour e backup JSON).
 
 ## O que aprendi
 
@@ -115,7 +133,7 @@ test/                    testes unitários
 
 ## English summary
 
-**Cadência de Prospecção** is a sales-cadence tracker for an SDR at an import consultancy, with two views. The **full view** (default) has four editable cadences (inbound, outbound, post no-show, reactivation), message templates with {nome}/{empresa} variables, an outcome for each touch (replied, no answer, wrong number, booked), weekend skipping, response-rate metrics by channel and by touch, and CSV export. In the **simple view**, each new lead enters a planned sequence of touches by channel (day 1 WhatsApp, day 2 call, day 4 email, day 7 follow-up, …). The app shows what is due today and what is overdue; marking a touch as done schedules the next one, keeping the planned spacing even when a touch was late. "Lead replied" removes the lead from the cadence. Built with React + TypeScript (Vite); the cadence rules are pure TypeScript covered by 52 Vitest tests. Demo data is fictional and stored in localStorage.
+**Cadência de Prospecção** is a sales-cadence tracker for an SDR at an import consultancy, with two views. The **full view** (default) has four editable cadences (inbound, outbound, post no-show, reactivation), message templates with {nome}/{empresa} variables, an outcome for each touch (replied, no answer, wrong number, booked), weekend skipping, response-rate metrics by channel and by touch, and CSV export. In the **simple view**, each new lead enters a planned sequence of touches by channel (day 1 WhatsApp, day 2 call, day 4 email, day 7 follow-up, …). The app shows what is due today and what is overdue; marking a touch as done schedules the next one, keeping the planned spacing even when a touch was late. "Lead replied" removes the lead from the cadence. Built with React + TypeScript (Vite); the cadence rules are pure TypeScript covered by 62 Vitest tests. Demo data is fictional and stored in localStorage. Both modes share the portfolio's design tokens and app bar, with a light/dark theme, keyboard shortcuts, a first-use tour, toasts and a validated JSON backup.
 
 ## Licença
 
