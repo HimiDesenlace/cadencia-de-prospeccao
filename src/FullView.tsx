@@ -9,6 +9,9 @@ import { formatShort, todayIso } from "./lib/dates.ts";
 import { FULL_KEY, parseFullState, type FullState } from "./lib/fullStorage.ts";
 import { downloadText } from "./lib/download.ts";
 import { demoFullState } from "./demoFull.ts";
+import { BackupButtons } from "./ui/BackupButtons.tsx";
+import { copyWithToast, useToast } from "./ui/toast.tsx";
+import { useShortcuts } from "./ui/useShortcuts.ts";
 
 type Tab = "agenda" | "cadencias" | "metricas";
 const OUTCOMES: Outcome[] = ["sem_resposta", "respondeu", "agendou", "numero_errado"];
@@ -33,6 +36,13 @@ export function FullView({ toggle }: { toggle: ReactNode }) {
   const [copied, setCopied] = useState<string | null>(null);
 
   useEffect(() => localStorage.setItem(FULL_KEY, JSON.stringify(state)), [state]);
+  const notify = useToast();
+  useShortcuts([
+    { key: "1", label: "Agenda", run: () => setTab("agenda") },
+    { key: "2", label: "Cadências", run: () => setTab("cadencias") },
+    { key: "3", label: "Métricas", run: () => setTab("metricas") },
+    { key: "n", label: "Novo lead", run: () => { setTab("agenda"); setTimeout(() => document.getElementById("fl-name")?.focus(), 0); } },
+  ]);
 
   const { cadences, enrollments, settings } = state;
   const agenda = useMemo(() => buildFullAgenda(enrollments, cadences, today, settings), [enrollments, cadences, today, settings]);
@@ -47,15 +57,19 @@ export function FullView({ toggle }: { toggle: ReactNode }) {
 
   function register(item: FullAgendaItem, outcome: Outcome) {
     updateLead(item.enrollment.id, (e) => registerTouch(e, item.cadence, today, outcome));
+    notify(`${item.enrollment.leadName}: ${OUTCOME_LABEL[outcome].toLowerCase()} registrado.`, outcome === "numero_errado" ? "info" : "sucesso");
   }
 
   function copy(id: string, text: string) {
-    navigator.clipboard?.writeText(text).then(() => { setCopied(id); setTimeout(() => setCopied(null), 1500); }, () => undefined);
+    void copyWithToast(text, notify, "Mensagem copiada. É só colar no WhatsApp ou no e-mail.").then((ok) => {
+      if (ok) { setCopied(id); setTimeout(() => setCopied(null), 1500); }
+    });
   }
 
   function addLead(ev: React.FormEvent) {
     ev.preventDefault();
-    if (!form.leadName.trim()) return;
+    if (!form.leadName.trim()) return notify("Informe o nome do lead.", "erro");
+    notify(`${form.leadName.trim()} entrou na cadência.`);
     setEnrollments((l) => [...l, { id: crypto.randomUUID(), leadName: form.leadName.trim(), company: form.company.trim(), interest: form.interest, cadenceId: form.cadenceId, startDate: form.startDate, touches: [], status: "ativa", wrongContact: false }]);
     setForm({ ...form, leadName: "", company: "" });
   }
@@ -67,7 +81,7 @@ export function FullView({ toggle }: { toggle: ReactNode }) {
   }
 
   return (
-    <div className="page">
+    <div className="page" id="conteudo" tabIndex={-1}>
       <header className="hero topline">
         <div>
           <p className="eyebrow">Rotina de SDR · cadência de prospecção · modo completo</p>
@@ -89,8 +103,9 @@ export function FullView({ toggle }: { toggle: ReactNode }) {
         <div className="actions">
           <label className="check"><input type="checkbox" checked={settings.skipWeekends} onChange={(e) => setState((s) => ({ ...s, settings: { ...s.settings, skipWeekends: e.target.checked } }))} /> Pular fim de semana</label>
           <label className="check">SDR <input className="sdr" value={settings.sdrName} onChange={(e) => setState((s) => ({ ...s, settings: { ...s.settings, sdrName: e.target.value } }))} /></label>
-          <button type="button" className="btn btn-small" onClick={() => downloadText("toques-cadencia.csv", touchesToCsv(enrollments, cadences))}>Exportar CSV</button>
-          <button type="button" className="btn btn-small" onClick={() => setState(demoFullState(today))}>Recarregar exemplo</button>
+          <button type="button" className="btn btn-small" onClick={() => { downloadText("toques-cadencia.csv", touchesToCsv(enrollments, cadences)); notify("CSV dos toques baixado."); }}>Exportar CSV</button>
+          <BackupButtons app="cadencia-de-prospeccao" what="estado das cadências" data={state} validate={(d) => (d && typeof d === "object" ? parseFullState(JSON.stringify(d), demoFullState(today)) : null)} onRestore={setState} />
+          <button type="button" className="btn btn-small" onClick={() => { setState(demoFullState(today)); notify("Exemplo recarregado.", "info"); }}>Recarregar exemplo</button>
         </div>
       </div>
 
@@ -106,7 +121,7 @@ export function FullView({ toggle }: { toggle: ReactNode }) {
           <main className="grid">
             <section className="card">
               <div className="card-head"><h2>Para fazer hoje</h2><span className="hint">{todo.length} toques · registre o resultado de cada um</span></div>
-              {todo.length === 0 ? <p className="empty">Tudo em dia.</p> : (
+              {todo.length === 0 ? <div className="ui-empty"><span className="ui-empty-icon" aria-hidden="true">✓</span><b>Tudo em dia.</b><span>Nenhum toque vencido ou para hoje.</span></div> : (
                 <ul className="todo">
                   {todo.map((item) => {
                     const { enrollment: e, next, cadence } = item;

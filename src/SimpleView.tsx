@@ -14,6 +14,8 @@ import {
 import { formatShort, todayIso } from "./lib/dates.ts";
 import { STORAGE_KEY, parseEnrollments, serializeEnrollments } from "./lib/storage.ts";
 import { demoEnrollments } from "./demo.ts";
+import { useToast } from "./ui/toast.tsx";
+import { useShortcuts } from "./ui/useShortcuts.ts";
 
 const CADENCE = DEFAULT_CADENCE;
 const INTERESTS = ["Consultoria de importação", "Imersão Canton Fair", "Ainda pesquisando"];
@@ -44,6 +46,8 @@ export function SimpleView({ toggle }: { toggle: ReactNode }) {
   const [form, setForm] = useState({ leadName: "", company: "", interest: INTERESTS[0]!, startDate: today });
 
   useEffect(() => localStorage.setItem(STORAGE_KEY, serializeEnrollments(list)), [list]);
+  const notify = useToast();
+  useShortcuts([{ key: "n", label: "Novo lead", run: () => document.getElementById("leadName")?.focus() }]);
 
   const agenda = useMemo(() => buildAgenda(list, CADENCE, today), [list, today]);
   const todo = [...agenda.atrasado, ...agenda.hoje];
@@ -52,7 +56,8 @@ export function SimpleView({ toggle }: { toggle: ReactNode }) {
 
   function add(ev: React.FormEvent) {
     ev.preventDefault();
-    if (!form.leadName.trim()) return;
+    if (!form.leadName.trim()) return notify("Informe o nome do lead.", "erro");
+    notify(`${form.leadName.trim()} entrou na cadência.`);
     setList((l) => [
       ...l,
       { id: crypto.randomUUID(), leadName: form.leadName.trim(), company: form.company.trim(), interest: form.interest, startDate: form.startDate, touches: [], status: "ativa" },
@@ -61,7 +66,7 @@ export function SimpleView({ toggle }: { toggle: ReactNode }) {
   }
 
   return (
-    <div className="page">
+    <div className="page" id="conteudo" tabIndex={-1}>
       <header className="hero topline">
         <div>
           <p className="eyebrow">Rotina de SDR · cadência de prospecção · modo simplificado</p>
@@ -104,7 +109,7 @@ export function SimpleView({ toggle }: { toggle: ReactNode }) {
             <span className="hint">{todo.length === 0 ? "Nada pendente" : `${todo.length} toques, atrasados primeiro`}</span>
           </div>
           {todo.length === 0 ? (
-            <p className="empty">Tudo em dia. Os próximos toques aparecem aqui quando vencerem.</p>
+            <div className="ui-empty"><span className="ui-empty-icon" aria-hidden="true">✓</span><b>Tudo em dia.</b><span>Os próximos toques aparecem aqui quando vencerem.</span></div>
           ) : (
             <ul className="todo">
               {todo.map((item) => {
@@ -124,8 +129,8 @@ export function SimpleView({ toggle }: { toggle: ReactNode }) {
                       </p>
                     </div>
                     <div className="btns">
-                      <button type="button" className="btn btn-primary btn-small" onClick={() => update(e.id, (x) => markDone(x, CADENCE, today))}>Marcar como feito</button>
-                      <button type="button" className="btn btn-small" onClick={() => update(e.id, markReplied)}>Lead respondeu</button>
+                      <button type="button" className="btn btn-primary btn-small" onClick={() => { update(e.id, (x) => markDone(x, CADENCE, today)); notify(`Toque com ${e.leadName} registrado.`); }}>Marcar como feito</button>
+                      <button type="button" className="btn btn-small" onClick={() => { update(e.id, markReplied); notify(`${e.leadName} respondeu: passe para a qualificação.`, "info"); }}>Lead respondeu</button>
                     </div>
                   </li>
                 );
