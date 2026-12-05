@@ -47,8 +47,8 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .table tr:last-child td { border-bottom: 0; }
 .muted { color: var(--muted); }
 .small { font-size: 12px; }
-:root { --danger: #d64545; --danger-soft: var(--danger-bg); --ok: #0e9f8e; --ok-soft: color-mix(in srgb, var(--ok) 13%, var(--surface));
-  --whatsapp: #1f9d57; --ligacao: #7c4ddb; --email: #2f5bea; --linkedin: #0a66c2; }
+:root { --danger: #c02a2a; --danger-soft: var(--danger-bg); --ok: #0a7266; --ok-soft: color-mix(in srgb, var(--ok) 13%, var(--surface));
+  --whatsapp: #177541; --ligacao: #7c4ddb; --email: #2f5bea; --linkedin: #0a66c2; }
 
 .strip { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
 .step { position: relative; padding: 10px 12px; border-radius: 10px; background: var(--bg); border: 1px solid var(--border); }
