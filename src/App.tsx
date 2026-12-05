@@ -1,16 +1,7 @@
 import { useState } from "react";
-import { ModeToggle } from "./components/ModeToggle.tsx";
-import { useMode } from "./components/useMode.ts";
-import { MODE_LABEL, toggleMode } from "./lib/mode.ts";
+import { ModeToggle, useMode, MODE_LABEL, toggleMode, AppBar, ShortcutsDialog, Tour, useToast, useShortcuts, useTheme, useTour } from "kit-ui-portfolio";
 import { SimpleView } from "./SimpleView.tsx";
 import { FullView } from "./FullView.tsx";
-import { AppBar } from "./ui/AppBar.tsx";
-import { ShortcutsDialog } from "./ui/ShortcutsDialog.tsx";
-import { Tour } from "./ui/Tour.tsx";
-import { useToast } from "./ui/toast.tsx";
-import { useShortcuts } from "./ui/useShortcuts.ts";
-import { useTheme } from "./ui/useTheme.ts";
-import { useTour } from "./ui/useTour.ts";
 import { TOUR_STEPS, VIEW_SHORTCUTS } from "./appMeta.ts";
 
 const APP = "cadencia-de-prospeccao";

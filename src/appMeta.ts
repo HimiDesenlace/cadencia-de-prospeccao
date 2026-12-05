@@ -1,5 +1,4 @@
-import type { Shortcut } from "./ui/shortcuts.ts";
-import type { TourStep } from "./ui/tour.ts";
+import { type Shortcut, type TourStep } from "kit-ui-portfolio";
 
 export const TOUR_STEPS: TourStep[] = [
   { target: ".mode-toggle", title: "Dois modos", body: "Simplificado: uma cadência pronta de 5 toques. Completo: várias cadências editáveis, modelos com variáveis e métricas." },

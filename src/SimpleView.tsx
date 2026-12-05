@@ -14,8 +14,7 @@ import {
 import { formatShort, todayIso } from "./lib/dates.ts";
 import { STORAGE_KEY, parseEnrollments, serializeEnrollments } from "./lib/storage.ts";
 import { demoEnrollments } from "./demo.ts";
-import { useToast } from "./ui/toast.tsx";
-import { useShortcuts } from "./ui/useShortcuts.ts";
+import { useToast, useShortcuts } from "kit-ui-portfolio";
 
 const CADENCE = DEFAULT_CADENCE;
 const INTERESTS = ["Consultoria de importação", "Imersão Canton Fair", "Ainda pesquisando"];

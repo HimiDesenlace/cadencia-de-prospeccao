@@ -9,9 +9,7 @@ import { formatShort, todayIso } from "./lib/dates.ts";
 import { FULL_KEY, parseFullState, type FullState } from "./lib/fullStorage.ts";
 import { downloadText } from "./lib/download.ts";
 import { demoFullState } from "./demoFull.ts";
-import { BackupButtons } from "./ui/BackupButtons.tsx";
-import { copyWithToast, useToast } from "./ui/toast.tsx";
-import { useShortcuts } from "./ui/useShortcuts.ts";
+import { BackupButtons, copyWithToast, useToast, useShortcuts } from "kit-ui-portfolio";
 
 type Tab = "agenda" | "cadencias" | "metricas";
 const OUTCOMES: Outcome[] = ["sem_resposta", "respondeu", "agendou", "numero_errado"];
