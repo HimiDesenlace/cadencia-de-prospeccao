@@ -9,11 +9,11 @@ import { formatShort, todayIso } from "./lib/dates.ts";
 import { FULL_KEY, parseFullState, type FullState } from "./lib/fullStorage.ts";
 import { downloadText } from "./lib/download.ts";
 import { demoFullState } from "./demoFull.ts";
-import { BackupButtons, copyWithToast, useToast, useShortcuts } from "kit-ui-portfolio";
+import { BackupButtons, HandoffBanner, copyWithToast, useToast, useShortcuts, type HandoffResult, type LeadParaCadencia } from "kit-ui-portfolio";
+import { INTERESTS, enrollmentForm } from "./lib/fromQualifier.ts";
 
 type Tab = "agenda" | "cadencias" | "metricas";
 const OUTCOMES: Outcome[] = ["sem_resposta", "respondeu", "agendou", "numero_errado"];
-const INTERESTS = ["Consultoria de importação", "Imersão Canton Fair", "Ainda pesquisando"];
 const CHANNELS = Object.keys(CHANNEL_LABEL) as Channel[];
 
 function load(today: string): FullState {
@@ -25,7 +25,15 @@ function Bar({ value }: { value: number }) {
   return <span className="rate"><i style={{ width: `${value}%` }} /></span>;
 }
 
-export function FullView({ toggle }: { toggle: ReactNode }) {
+export function FullView({
+  toggle,
+  incoming = null,
+  onIncomingDone = () => {},
+}: {
+  toggle: ReactNode;
+  incoming?: HandoffResult<LeadParaCadencia> | null;
+  onIncomingDone?: () => void;
+}) {
   const today = todayIso();
   const [state, setState] = useState<FullState>(() => load(today));
   const [tab, setTab] = useState<Tab>("agenda");
@@ -91,6 +99,27 @@ export function FullView({ toggle }: { toggle: ReactNode }) {
         </div>
         {toggle}
       </header>
+
+      <HandoffBanner
+        result={incoming}
+        acceptLabel="Preencher a inscrição"
+        summary={(l) => (
+          <>
+            <b>{l.nome}</b>
+            {l.empresa && ` · ${l.empresa}`} · lead {l.temperatura}
+            {l.pontuacao !== null && ` (${l.pontuacao}/100)`}
+            {l.interesse && ` · ${l.interesse}`}. Cadência sugerida pela temperatura; você pode trocar antes de adicionar.
+          </>
+        )}
+        onAccept={(l) => {
+          setTab("agenda");
+          setForm(enrollmentForm(l, state.cadences.map((c) => c.id), today));
+          onIncomingDone();
+          notify(`${l.nome} pronto para entrar na cadência. Confira e clique em Adicionar.`, "info");
+          window.setTimeout(() => document.getElementById("fl-name")?.scrollIntoView({ block: "center" }), 50);
+        }}
+        onDismiss={onIncomingDone}
+      />
 
       <div className="settings card">
         <div className="tabs" role="tablist">
